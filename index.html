@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Admin | Clinica Plus Salud</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f2f5;
+            color: #1e2a3a;
+        }
+
+        .header {
+            background: #0b5e7e;
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .logo i {
+            margin-right: 8px;
+        }
+
+        .lema {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-left: 1rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            background: white;
+            padding: 0 2rem;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 1rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #4a5568;
+        }
+
+        .tab-btn.active {
+            color: #0b5e7e;
+            border-bottom: 3px solid #0b5e7e;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 2rem;
+            background: white;
+            margin: 1rem 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Filters */
+        .filters {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+            align-items: flex-end;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-group label {
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        select, input, button {
+            padding: 0.5rem;
+            border-radius: 0.4rem;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            background: #0b5e7e;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        button:hover {
+            background: #094c66;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            overflow-x: auto;
+            display: block;
+        }
+
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #f8fafc;
+            font-weight: 600;
+        }
+
+        .status-badge {
+            padding: 0.2rem 0.6rem;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-pendiente { background: #fef3c7; color: #b45309; }
+        .status-confirmada { background: #d1fae5; color: #065f46; }
+        .status-cancelada { background: #fee2e2; color: #991b1b; }
+        .status-atendida { background: #e0e7ff; color: #1e40af; }
+
+        .action-buttons button {
+            background: none;
+            border: none;
+            font-size: 1rem;
+            margin: 0 4px;
+            cursor: pointer;
+        }
+
+        .edit-btn { color: #2563eb; }
+        .delete-btn { color: #dc2626; }
+
+        .doctor-card, .schedule-editor {
+            background: #f9fafb;
+            border-radius: 0.8rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .doctor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .day-schedule {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px,1fr));
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .day-item {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            flex-wrap: wrap;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px,1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: #f1f5f9;
+            padding: 1rem;
+            border-radius: 1rem;
+            text-align: center;
+        }
+
+        .calendar-week {
+            overflow-x: auto;
+        }
+
+        .week-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            min-width: 700px;
+        }
+
+        .week-header {
+            font-weight: bold;
+            padding: 0.5rem;
+            background: #e2e8f0;
+            text-align: center;
+        }
+
+        .slot-cell {
+            border: 1px solid #cbd5e1;
+            padding: 0.3rem;
+            font-size: 0.8rem;
+            text-align: center;
+        }
+
+        footer {
+            background: #e2e8f0;
+            text-align: center;
+            padding: 1rem;
+            margin-top: 2rem;
+            font-size: 0.8rem;
+        }
+
+        @media (max-width: 768px) {
+            .tab-content { margin: 0.5rem; padding: 1rem; }
+            .filters { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div><i class="fas fa-clinic-medical"></i> Clinica Plus Salud <span class="lema">"Cerquita de ti"</span></div>
+        <div><i class="fas fa-calendar-alt"></i> Panel de Control</div>
+    </div>
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="citas">Citas</button>
+        <button class="tab-btn" data-tab="doctores">Médicos y Horarios</button>
+        <button class="tab-btn" data-tab="calendario">Calendario Semanal</button>
+        <button class="tab-btn" data-tab="estadisticas">Estadísticas</button>
+    </div>
+
+    <!-- Sección Citas -->
+    <div id="citas" class="tab-content active">
+        <div class="filters">
+            <div class="filter-group"><label>Médico</label><select id="filterDoctor"><option value="">Todos</option></select></div>
+            <div class="filter-group"><label>Estado</label><select id="filterStatus"><option value="">Todos</option><option>pendiente</option><option>confirmada</option><option>cancelada</option><option>atendida</option></select></div>
+            <div class="filter-group"><label>Fecha desde</label><input type="date" id="filterDateFrom"></div>
+            <div class="filter-group"><label>Fecha hasta</label><input type="date" id="filterDateTo"></div>
+            <button id="clearFilters">Limpiar filtros</button>
+        </div>
+        <div style="overflow-x: auto;">
+            <table id="appointmentsTable">
+                <thead>
+                    <tr><th>Paciente</th><th>Teléfono</th><th>Email</th><th>Médico</th><th>Fecha</th><th>Hora</th><th>Mensaje</th><th>Estado</th><th>Acciones</th></tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Sección Médicos y Horarios -->
+    <div id="doctores" class="tab-content">
+        <div style="margin-bottom: 1rem;"><button id="addDoctorBtn"><i class="fas fa-plus"></i> Nuevo médico</button></div>
+        <div id="doctorsList"></div>
+    </div>
+
+    <!-- Calendario Semanal -->
+    <div id="calendario" class="tab-content">
+        <div class="filters" style="margin-bottom:1rem">
+            <div class="filter-group"><label>Seleccionar médico</label><select id="calendarDoctorSelect"></select></div>
+            <div class="filter-group"><label>Semana (lunes a domingo)</label><input type="date" id="weekStartDate"></div>
+            <button id="refreshCalendar">Actualizar</button>
+        </div>
+        <div id="calendarView" class="calendar-week"></div>
+    </div>
+
+    <!-- Estadísticas -->
+    <div id="estadisticas" class="tab-content">
+        <div id="statsContainer"></div>
+    </div>
+
+    <!-- Modal para editar cita -->
+    <div id="editAppointmentModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); align-items:center; justify-content:center; z-index:3000;">
+        <div style="background:white; padding:2rem; border-radius:1rem; max-width:400px; width:90%;">
+            <h3>Editar cita</h3>
+            <input type="hidden" id="editId">
+            <div class="form-group"><label>Fecha</label><input type="date" id="editDate"></div>
+            <div class="form-group"><label>Hora</label><input type="time" id="editTime" step="1800"></div>
+            <div class="form-group"><label>Estado</label><select id="editStatus"><option>pendiente</option><option>confirmada</option><option>cancelada</option><option>atendida</option></select></div>
+            <div style="display:flex; gap:1rem; margin-top:1rem;">
+                <button id="saveEditBtn">Guardar</button>
+                <button id="cancelEditBtn">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Clinica Plus Salud – "Cerquita de ti" | Tel: 8765-5578 | plusalud.info@gmail.com</p>
+        <p>Col. Las Minitas, Edificio Plaza Millenium II, Avenida Juan Lindo</p>
+    </footer>
+
+    <script>
+        // --- CONSTANTES ---
+        const STORAGE_CITAS = "clinica_citas";
+        const STORAGE_DOCTORES = "clinica_doctores";
+
+        const defaultDoctors = [
+            { id: "doc1", name: "Mario Moya", specialty: "Ortopeda" },
+            { id: "doc2", name: "Pablo Borjas", specialty: "Cirujano" },
+            { id: "doc3", name: "Odalis Cerrato", specialty: "Internista" },
+            { id: "doc4", name: "Daisy Carbajal", specialty: "Ginecóloga" },
+            { id: "doc5", name: "Pablo Espinoza", specialty: "Oncólogo" },
+            { id: "doc6", name: "Yadira Cabrera", specialty: "Nutricionista" },
+            { id: "doc7", name: "Rosa Sierra", specialty: "Nutricionista" },
+            { id: "doc8", name: "María Valeriano", specialty: "Nutricionista" },
+            { id: "doc9", name: "Mario Cortes", specialty: "Psicólogo" },
+            { id: "doc10", name: "Stephany Melgar", specialty: "Psicóloga" },
+            { id: "doc11", name: "Claudia Amador", specialty: "Psicóloga" },
+            { id: "doc12", name: "Johana Gómez", specialty: "Optometrista" },
+            { id: "doc13", name: "Alejandra Flores", specialty: "Médico General" }
+        ];
+
+        function initDoctors() {
+            let doctors = localStorage.getItem(STORAGE_DOCTORES);
+            if (!doctors) {
+                const doctorsWithSchedule = defaultDoctors.map(doc => ({
+                    ...doc,
+                    schedule: {
+                        monday: { active: true, start: "08:00", end: "17:00", slotDuration: 30 },
+                        tuesday: { active: true, start: "08:00", end: "17:00", slotDuration: 30 },
+                        wednesday: { active: true, start: "08:00", end: "17:00", slotDuration: 30 },
+                        thursday: { active: true, start: "08:00", end: "17:00", slotDuration: 30 },
+                        friday: { active: true, start: "08:00", end: "17:00", slotDuration: 30 },
+                        saturday: { active: true, start: "08:00", end: "13:00", slotDuration: 30 },
+                        sunday: { active: false, start: "08:00", end: "13:00", slotDuration: 30 }
+                    }
+                }));
+                localStorage.setItem(STORAGE_DOCTORES, JSON.stringify(doctorsWithSchedule));
+            }
+        }
+
+        function getDoctors() { return JSON.parse(localStorage.getItem(STORAGE_DOCTORES)) || []; }
+        function getAppointments() { return JSON.parse(localStorage.getItem(STORAGE_CITAS)) || []; }
+        function saveAppointments(apps) { localStorage.setItem(STORAGE_CITAS, JSON.stringify(apps)); }
+        function saveDoctors(docs) { localStorage.setItem(STORAGE_DOCTORES, JSON.stringify(docs)); }
+
+        function renderAppointments() {
+            let appointments = getAppointments();
+            const filterDoctor = document.getElementById("filterDoctor").value;
+            const filterStatus = document.getElementById("filterStatus").value;
+            const dateFrom = document.getElementById("filterDateFrom").value;
+            const dateTo = document.getElementById("filterDateTo").value;
+
+            appointments = appointments.filter(app => {
+                if (filterDoctor && app.doctorId !== filterDoctor) return false;
+                if (filterStatus && app.status !== filterStatus) return false;
+                if (dateFrom && app.date < dateFrom) return false;
+                if (dateTo && app.date > dateTo) return false;
+                return true;
+            });
+
+            const tbody = document.querySelector("#appointmentsTable tbody");
+            tbody.innerHTML = "";
+            appointments.forEach(app => {
+                const row = tbody.insertRow();
+                row.insertCell(0).textContent = app.patientName;
+                row.insertCell(1).textContent = app.phone;
+                row.insertCell(2).textContent = app.email;
+                row.insertCell(3).textContent = `${app.doctorName} (${app.specialty})`;
+                row.insertCell(4).textContent = app.date;
+                row.insertCell(5).textContent = app.time;
+                row.insertCell(6).textContent = app.message || "—";
+                const statusCell = row.insertCell(7);
+                statusCell.innerHTML = `<span class="status-badge status-${app.status}">${app.status}</span>`;
+                const actionsCell = row.insertCell(8);
+                actionsCell.className = "action-buttons";
+                actionsCell.innerHTML = `
+                    <button class="edit-btn" data-id="${app.id}"><i class="fas fa-edit"></i></button>
+                    <button class="delete-btn" data-id="${app.id}"><i class="fas fa-trash-alt"></i></button>
+                    <select class="status-select" data-id="${app.id}">
+                        <option ${app.status==='pendiente'?'selected':''}>pendiente</option>
+                        <option ${app.status==='confirmada'?'selected':''}>confirmada</option>
+                        <option ${app.status==='cancelada'?'selected':''}>cancelada</option>
+                        <option ${app.status==='atendida'?'selected':''}>atendida</option>
+                    </select>
+                `;
+            });
+            attachTableEvents();
+        }
+
+        function attachTableEvents() {
+            document.querySelectorAll(".edit-btn").forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    const id = btn.getAttribute("data-id");
+                    openEditModal(id);
+                });
+            });
+            document.querySelectorAll(".delete-btn").forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    if (confirm("¿Eliminar esta cita?")) {
+                        const id = btn.getAttribute("data-id");
+                        let apps = getAppointments();
+                        apps = apps.filter(a => a.id !== id);
+                        saveAppointments(apps);
+                        renderAppointments();
+                        renderStats();
+                        renderCalendar();
+                    }
+                });
+            });
+            document.querySelectorAll(".status-select").forEach(select => {
+                select.addEventListener("change", (e) => {
+                    const id = select.getAttribute("data-id");
+                    const newStatus = select.value;
+                    let apps = getAppointments();
+                    const app = apps.find(a => a.id === id);
+                    if (app) app.status = newStatus;
+                    saveAppointments(apps);
+                    renderAppointments();
+                    renderStats();
+                    renderCalendar();
+                });
+            });
+        }
+
+        function openEditModal(id) {
+            const apps = getAppointments();
+            const app = apps.find(a => a.id === id);
+            if (!app) return;
+            document.getElementById("editId").value = id;
+            document.getElementById("editDate").value = app.date;
+            document.getElementById("editTime").value = app.time;
+            document.getElementById("editStatus").value = app.status;
+            document.getElementById("editAppointmentModal").style.display = "flex";
+        }
+
+        function closeEditModal() {
+            document.getElementById("editAppointmentModal").style.display = "none";
+        }
+
+        function saveEditedAppointment() {
+            const id = document.getElementById("editId").value;
+            const newDate = document.getElementById("editDate").value;
+            const newTime = document.getElementById("editTime").value;
+            const newStatus = document.getElementById("editStatus").value;
+            let apps = getAppointments();
+            const app = apps.find(a => a.id === id);
+            if (app) {
+                app.date = newDate;
+                app.time = newTime;
+                app.status = newStatus;
+                saveAppointments(apps);
+                renderAppointments();
+                renderStats();
+                renderCalendar();
+            }
+            closeEditModal();
+        }
+
+        function renderDoctors() {
+            const doctors = getDoctors();
+            const container = document.getElementById("doctorsList");
+            container.innerHTML = "";
+            doctors.forEach((doc) => {
+                const card = document.createElement("div");
+                card.className = "doctor-card";
+                card.innerHTML = `
+                    <div class="doctor-header">
+                        <strong><i class="fas fa-user-md"></i> ${doc.name} (${doc.specialty})</strong>
+                        <div>
+                            <button class="editDoctorBtn" data-id="${doc.id}"><i class="fas fa-edit"></i> Editar</button>
+                            <button class="deleteDoctorBtn" data-id="${doc.id}"><i class="fas fa-trash"></i> Eliminar</button>
+                        </div>
+                    </div>
+                    <div class="schedule-editor" data-id="${doc.id}">
+                        <div class="day-schedule">
+                            ${renderDayScheduleInputs(doc.schedule, doc.id)}
+                        </div>
+                        <button class="saveScheduleBtn" data-id="${doc.id}">Guardar horario</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            document.querySelectorAll(".editDoctorBtn").forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    const id = btn.getAttribute("data-id");
+                    const doctor = doctors.find(d => d.id === id);
+                    if (doctor) {
+                        const newName = prompt("Nuevo nombre:", doctor.name);
+                        const newSpecialty = prompt("Especialidad:", doctor.specialty);
+                        if (newName) doctor.name = newName;
+                        if (newSpecialty) doctor.specialty = newSpecialty;
+                        saveDoctors(doctors);
+                        renderDoctors();
+                        populateDoctorFilters();
+                    }
+                });
+            });
+            document.querySelectorAll(".deleteDoctorBtn").forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    if (confirm("Eliminar médico. ¿Continuar?")) {
+                        const id = btn.getAttribute("data-id");
+                        const newDoctors = doctors.filter(d => d.id !== id);
+                        saveDoctors(newDoctors);
+                        renderDoctors();
+                        populateDoctorFilters();
+                        renderAppointments();
+                    }
+                });
+            });
+            document.querySelectorAll(".saveScheduleBtn").forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    const docId = btn.getAttribute("data-id");
+                    const doctor = doctors.find(d => d.id === docId);
+                    if (doctor) {
+                        const days = ["monday","tuesday","wednesday","thursday","friday","saturday","sunday"];
+                        days.forEach(day => {
+                            const active = document.getElementById(`active_${docId}_${day}`).checked;
+                            const start = document.getElementById(`start_${docId}_${day}`).value;
+                            const end = document.getElementById(`end_${docId}_${day}`).value;
+                            const duration = parseInt(document.getElementById(`duration_${docId}_${day}`).value);
+                            doctor.schedule[day] = { active, start, end, slotDuration: duration };
+                        });
+                        saveDoctors(doctors);
+                        alert("Horario guardado");
+                        renderCalendar();
+                    }
+                });
+            });
+        }
+
+        function renderDayScheduleInputs(schedule, docId) {
+            const days = [
+                {key:"monday", label:"Lunes"},{key:"tuesday",label:"Martes"},{key:"wednesday",label:"Miércoles"},
+                {key:"thursday",label:"Jueves"},{key:"friday",label:"Viernes"},{key:"saturday",label:"Sábado"},{key:"sunday",label:"Domingo"}
+            ];
+            return days.map(day => {
+                const s = schedule[day.key] || { active:false, start:"08:00", end:"17:00", slotDuration:30 };
+                return `
+                    <div class="day-item">
+                        <label><input type="checkbox" id="active_${docId}_${day.key}" ${s.active ? 'checked' : ''}> ${day.label}</label>
+                        <input type="time" id="start_${docId}_${day.key}" value="${s.start}" style="width:70px">
+                        a <input type="time" id="end_${docId}_${day.key}" value="${s.end}" style="width:70px">
+                        <select id="duration_${docId}_${day.key}" style="width:70px">
+                            <option value="30" ${s.slotDuration===30?'selected':''}>30min</option>
+                            <option value="60" ${s.slotDuration===60?'selected':''}>60min</option>
+                        </select>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function populateDoctorFilters() {
+            const doctors = getDoctors();
+            const filterSelect = document.getElementById("filterDoctor");
+            const calendarSelect = document.getElementById("calendarDoctorSelect");
+            filterSelect.innerHTML = '<option value="">Todos</option>';
+            calendarSelect.innerHTML = '';
+            doctors.forEach(doc => {
+                const opt = document.createElement("option");
+                opt.value = doc.id;
+                opt.textContent = `${doc.name} - ${doc.specialty}`;
+                filterSelect.appendChild(opt.cloneNode(true));
+                calendarSelect.appendChild(opt);
+            });
+            if (doctors.length) calendarSelect.value = doctors[0].id;
+        }
+
+        function renderCalendar() {
+            const doctorId = document.getElementById("calendarDoctorSelect").value;
+            if (!doctorId) return;
+            const doctors = getDoctors();
+            const doctor = doctors.find(d => d.id === doctorId);
+            if (!doctor) return;
+            let weekStart = new Date(document.getElementById("weekStartDate").value);
+            if (isNaN(weekStart.getTime())) {
+                weekStart = new Date();
+                weekStart.setDate(weekStart.getDate() - weekStart.getDay() + 1);
+            }
+            const days = [];
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(weekStart);
+                d.setDate(weekStart.getDate() + i);
+                days.push(d);
+            }
+            const appointments = getAppointments().filter(a => a.doctorId === doctorId);
+            const hours = [];
+            for (let h=8; h<=18; h++) {
+                for (let m=0; m<60; m+=30) {
+                    if (h===18 && m>0) break;
+                    const timeStr = `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}`;
+                    hours.push(timeStr);
+                }
+            }
+            let html = `<div class="week-grid"><div class="week-header">Hora</div>`;
+            days.forEach(day => {
+                const dayName = day.toLocaleDateString('es-ES', { weekday:'short' }) + ' ' + day.getDate();
+                html += `<div class="week-header">${dayName}</div>`;
+            });
+            hours.forEach(hour => {
+                html += `<div class="slot-cell">${hour}</div>`;
+                days.forEach(day => {
+                    const dateStr = day.toISOString().slice(0,10);
+                    const app = appointments.find(a => a.date === dateStr && a.time === hour);
+                    let content = app ? `<span class="status-badge status-${app.status}">${app.patientName.split(' ')[0]}</span>` : "—";
+                    html += `<div class="slot-cell">${content}</div>`;
+                });
+            });
+            html += `</div>`;
+            document.getElementById("calendarView").innerHTML = html;
+        }
+
+        function renderStats() {
+            const apps = getAppointments();
+            const total = apps.length;
+            const porEstado = { pendiente:0, confirmada:0, cancelada:0, atendida:0 };
+            const porMedico = {};
+            const proximas = apps.filter(a => a.date >= new Date().toISOString().slice(0,10) && a.status !== 'cancelada').length;
+            apps.forEach(a => {
+                porEstado[a.status]++;
+                porMedico[a.doctorName] = (porMedico[a.doctorName] || 0) + 1;
+            });
+            const html = `
+                <div class="stats-grid">
+                    <div class="stat-card"><h3>Total citas</h3><p>${total}</p></div>
+                    <div class="stat-card"><h3>Próximas (no canceladas)</h3><p>${proximas}</p></div>
+                    <div class="stat-card"><h3>Pendientes</h3><p>${porEstado.pendiente}</p></div>
+                    <div class="stat-card"><h3>Confirmadas</h3><p>${porEstado.confirmada}</p></div>
+                </div>
+                <h3>Citas por médico</h3><ul>${Object.entries(porMedico).map(([k,v])=>`<li>${k}: ${v}</li>`).join('')}</ul>
+            `;
+            document.getElementById("statsContainer").innerHTML = html;
+        }
+
+        function addDoctor() {
+            const name = prompt("Nombre completo del médico");
+            const specialty = prompt("Especialidad");
+            if (!name || !specialty) return;
+            const doctors = getDoctors();
+            const newId = "doc" + Date.now();
+            const newDoc = {
+                id: newId,
+                name, specialty,
+                schedule: {
+                    monday: { active: true, start: "08:00", end: "17:00", slotDuration: 30 },
+                    tuesday: { active: true, start: "08:00", end: "17:00", slotDuration: 30 },
+                    wednesday: { active: true, start: "08:00", end: "17:00", slotDuration: 30 },
+                    thursday: { active: true, start: "08:00", end: "17:00", slotDuration: 30 },
+                    friday: { active: true, start: "08:00", end: "17:00", slotDuration: 30 },
+                    saturday: { active: true, start: "08:00", end: "13:00", slotDuration: 30 },
+                    sunday: { active: false, start: "08:00", end: "13:00", slotDuration: 30 }
+                }
+            };
+            doctors.push(newDoc);
+            saveDoctors(doctors);
+            renderDoctors();
+            populateDoctorFilters();
+        }
+
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                document.querySelectorAll(".tab-content").forEach(tab => tab.classList.remove("active"));
+                document.getElementById(btn.getAttribute("data-tab")).classList.add("active");
+                if (btn.getAttribute("data-tab") === "citas") renderAppointments();
+                if (btn.getAttribute("data-tab") === "doctores") renderDoctors();
+                if (btn.getAttribute("data-tab") === "calendario") { populateDoctorFilters(); renderCalendar(); }
+                if (btn.getAttribute("data-tab") === "estadisticas") renderStats();
+            });
+        });
+
+        document.getElementById("clearFilters").addEventListener("click", () => {
+            document.getElementById("filterDoctor").value = "";
+            document.getElementById("filterStatus").value = "";
+            document.getElementById("filterDateFrom").value = "";
+            document.getElementById("filterDateTo").value = "";
+            renderAppointments();
+        });
+        document.getElementById("filterDoctor").addEventListener("change", renderAppointments);
+        document.getElementById("filterStatus").addEventListener("change", renderAppointments);
+        document.getElementById("filterDateFrom").addEventListener("change", renderAppointments);
+        document.getElementById("filterDateTo").addEventListener("change", renderAppointments);
+        document.getElementById("addDoctorBtn").addEventListener("click", addDoctor);
+        document.getElementById("saveEditBtn").addEventListener("click", saveEditedAppointment);
+        document.getElementById("cancelEditBtn").addEventListener("click", closeEditModal);
+        document.getElementById("refreshCalendar").addEventListener("click", renderCalendar);
+        document.getElementById("calendarDoctorSelect").addEventListener("change", renderCalendar);
+        document.getElementById("weekStartDate").addEventListener("change", renderCalendar);
+
+        initDoctors();
+        populateDoctorFilters();
+        renderAppointments();
+        renderDoctors();
+        renderStats();
+        const today = new Date();
+        const monday = new Date(today);
+        monday.setDate(today.getDate() - today.getDay() + 1);
+        document.getElementById("weekStartDate").value = monday.toISOString().slice(0,10);
+    </script>
+</body>
+</html>
